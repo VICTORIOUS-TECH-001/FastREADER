@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Best Fast PDF Reader</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+   
+</head>
+<body>
+    <div class="app-container">
+        <div class="hero no-print">
+            <h1><i class="fas fa-feather-alt"></i>victorious tech institution pdf reader.</h1>
+            <div class="badge">
+                <span><i class="fas fa-book-open"></i> PDF Reader</span>
+                <span><i class="fas fa-headphones"></i> Read Aloud</span>
+                <span><i class="fas fa-bolt"></i> Speed Reading</span>
+                <span><i class="fas fa-microphone"></i> Record Audio Book</span>
+                <span><i class="fas fa-save"></i> Persistent Vault</span>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <!-- LEFT: PDF Viewer -->
+            <div class="glass-panel pdf-viewer-area">
+                <div class="pdf-toolbar">
+                    <button id="uploadPdfBtn" class="upload-pdf-btn"><i class="fas fa-file-pdf"></i> Open PDF</button>
+                    <div class="pdf-controls">
+                        <button id="prevPageBtn" class="pdf-nav-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+                        <span class="pdf-page-info" id="pageNumInfo">Page 1 / 1</span>
+                        <button id="nextPageBtn" class="pdf-nav-btn">Next <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div><span id="pdfFileNameDisplay" style="font-size:0.7rem; opacity:0.7;">📄 No PDF loaded</span></div>
+                </div>
+                <div class="pdf-canvas-container" id="pdfCanvasContainer">
+                    <div class="pdf-placeholder" id="pdfPlaceholder">
+                        <i class="fas fa-book fa-3x" style="margin-bottom: 16px; opacity:0.4;"></i>
+                        <p>Upload a PDF to begin reading</p>
+                        <button id="uploadPdfBtnPlaceholder" class="upload-pdf-btn" style="margin-top: 20px;"><i class="fas fa-upload"></i> Select PDF</button>
+                    </div>
+                    <canvas id="pdfCanvas" style="display: none;"></canvas>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="right-panel">
+                <div class="glass-panel text-control-panel">
+                    <textarea id="sourceTxt" placeholder="📖 Extracted text appears here. You can also paste any text to read..."></textarea>
+
+                    <div class="reading-modes">
+                        <button id="readAloudBtn" class="btn-primary btn-success"><i class="fas fa-headphones"></i> Read Aloud</button>
+                        <button id="speedReadBtn" class="btn-primary btn-info"><i class="fas fa-bolt"></i> Speed Reading</button>
+                    </div>
+
+                    <div class="controls-bar">
+                        <div class="ctrl"><label><i class="fas fa-tachometer-alt"></i> WPM</label><input type="range" id="wpmCtrl" min="100" max="800" step="10" value="300"><span id="wpmVal">300</span></div>
+                        <div class="ctrl"><label><i class="fas fa-volume-up"></i> Speed</label><input type="range" id="rateCtrl" min="0.5" max="2" step="0.05" value="1.0"><span id="rateVal">1.0x</span></div>
+                        <div class="ctrl"><label><i class="fas fa-user-astronaut"></i> Voice</label><select id="voicePicker"></select></div>
+                    </div>
+
+                    <div class="action-group">
+                        <button id="saveListenVaultBtn" class="btn-secondary"><i class="fas fa-bookmark"></i> Save to Vault</button>
+                    </div>
+
+                    <div class="vault-header">
+                        <h5><i class="fas fa-archive"></i> Listen Vault</h5>
+                        <button id="clearListenVaultBtn" class="btn-secondary" style="padding: 4px 16px;">Clear</button>
+                    </div>
+                    <div id="listenVaultList" class="listen-vault-list"></div>
+                </div>
+
+                <div class="glass-panel notes-panel">
+                    <div class="vault-header">
+                        <h4><i class="fas fa-pen-fancy"></i> Smart Notes</h4>
+                        <button id="clearAllNotesBtn" class="btn-secondary" style="padding: 4px 16px;">Clear All</button>
+                    </div>
+                    <textarea id="noteInput" placeholder="Write a note..."></textarea>
+                    <button id="saveNoteBtn" class="btn-primary" style="margin-top: 12px; width:100%; background: linear-gradient(135deg, #10B981, #059669);"><i class="fas fa-save"></i> Save Note</button>
+                    <div id="noteHistoryList" class="note-history"></div>
+                    <div style="margin-top: 16px; display: flex; gap: 12px;">
+                        <button id="exportPdfNotesBtn" class="btn-secondary" style="flex:1;"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                        <button id="printNotesBtn" class="btn-secondary" style="flex:1;"><i class="fas fa-print"></i> Print Notes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Read Aloud Overlay -->
+    <div id="readingOverlay" class="reading-board hidden no-print">
+        <div class="board-content">
+            <div id="bigWordDisplay">✨ Ready to read aloud</div>
+            <div class="player-progress-bar" id="progressBarContainer"><div id="boardProgressFill" class="progress-fill"></div></div>
+            <div class="music-controls">
+                <div class="ctrl-circle" id="prevWordBtn"><i class="fas fa-backward-step"></i></div>
+                <div class="ctrl-circle" id="playPauseBoardBtn"><i class="fas fa-play"></i></div>
+                <div class="ctrl-circle" id="nextWordBtn"><i class="fas fa-forward-step"></i></div>
+                <div class="ctrl-circle" id="stopBoardBtn"><i class="fas fa-stop"></i></div>
+                <div class="ctrl-circle recording-btn" id="recordBoardBtn"><i class="fas fa-microphone"></i></div>
+                <div class="ctrl-circle" id="downloadRecordingBtn"><i class="fas fa-download"></i></div>
+            </div>
+            <div>
+                <button id="takeNoteWhileReadingBtn" class="word-nav-btn"><i class="fas fa-pen"></i> Take Note</button>
+                <button id="closeBoardBtn" class="word-nav-btn">Close Reader</button>
+            </div>
+            <div id="readerStatus" class="status-badge">Ready</div>
+            <div id="recordingStatus" class="status-badge" style="color: #F87171;"></div>
+        </div>
+    </div>
+
+    <!-- Speed Reading Modal -->
+    <div id="speedReadingModal" class="speed-reading-modal hidden no-print">
+        <div class="speed-content">
+            <div class="speed-word-display" id="speedWordDisplay">⚡ Ready</div>
+            <div class="speed-progress-bar" id="speedProgressBar"><div class="speed-progress-fill" id="speedProgressFill"></div></div>
+            <div class="speed-controls">
+                <button id="speedPlayPauseBtn" class="speed-btn"><i class="fas fa-play"></i> Start</button>
+                <button id="speedStopBtn" class="speed-btn"><i class="fas fa-stop"></i> Stop</button>
+                <button id="speedPrevBtn" class="speed-btn"><i class="fas fa-backward-step"></i> Prev</button>
+                <button id="speedNextBtn" class="speed-btn"><i class="fas fa-forward-step"></i> Next</button>
+            </div>
+            <div class="speed-rate-control" style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button id="decreaseWpm" class="speed-btn" style="padding: 8px 16px;">-50</button>
+                <span id="currentWpmDisplay" style="background:#1E293B; padding:8px 20px; border-radius:40px;">300 WPM</span>
+                <button id="increaseWpm" class="speed-btn" style="padding: 8px 16px;">+50</button>
+            </div>
+            <div style="margin-top: 20px;">
+                <button id="takeNoteSpeedBtn" class="speed-btn"><i class="fas fa-pen"></i> Take Note</button>
+                <button id="closeSpeedBtn" class="speed-btn close-speed-btn"><i class="fas fa-times"></i> Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/app.js"></script>
+      
+</body>
+</html>
